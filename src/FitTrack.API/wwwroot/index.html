@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FitTrack — Bilimsel Fitness &amp; Beslenme Takibi</title>
+  <meta name="description" content="Bilimsel kalori, makro, fotoğraf analizi ve dinamik antrenman takip uygulaması." />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FitTrack" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <script src="/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+  <!-- ÜST BAR -->
+  <header id="topbar" class="topbar hidden">
+    <div class="topbar-inner">
+      <a href="#" class="brand" data-nav="dashboard">
+        <span class="brand-badge">FT</span>
+        <span>FitTrack</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Ana menü">
+        <button type="button" class="nav-btn active" data-nav="dashboard">Günlük Beslenme</button>
+        <button type="button" class="nav-btn" data-nav="workout">Antrenman Programı</button>
+        <button type="button" class="nav-btn" data-nav="profile">Profil &amp; Hedefler</button>
+      </nav>
+
+      <div class="user-bar">
+        <button type="button" id="btn-theme-toggle" class="theme-btn" title="Temayı Değiştir" aria-label="Karanlık / Aydınlık Tema">
+          <span class="theme-icon">☀️</span>
+          <span class="theme-label">Aydınlık</span>
+        </button>
+        <span id="user-name-pill" class="user-pill"></span>
+        <button type="button" id="btn-logout" class="btn btn-secondary btn-sm">Çıkış</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1) GİRİŞ & KAYIT EKRANI -->
+  <section id="view-auth" class="auth-wrap">
+    <div class="auth-theme-floating">
+      <button type="button" id="btn-auth-theme" class="theme-btn" title="Temayı Değiştir">
+        <span class="theme-icon">☀️</span>
+        <span class="theme-label">Aydınlık</span>
+      </button>
+    </div>
+
+    <div class="auth-grid">
+      <div class="auth-hero">
+        <div>
+          <div class="brand">
+            <span class="brand-badge">FT</span>
+            <span>FitTrack</span>
+          </div>
+          <h1>Bilimsel Kalori, Makro ve Antrenman Koçun</h1>
+          <p>Mifflin-St Jeor metabolizma motoru, yazım toleranslı canlı besin arama, Gemini Vision yemek fotoğrafı analizi ve dinamik antrenman planlayıcı tek ekranda.</p>
+        </div>
+        <ul class="feature-list">
+          <li><span class="feature-dot">✓</span><span><strong>Canlı Akıllı Arama:</strong> Yazmaya başladığınız anda Türk yemekleri ve market ürünlerinde yazım hatası toleranslı öneriler.</span></li>
+          <li><span class="feature-dot">✓</span><span><strong>Fotoğraftan AI Kalori:</strong> Yemek fotoğrafını yükleyin, öğe bazlı gramaj ve makroları inceleyip tek tıkla kaydedin.</span></li>
+          <li><span class="feature-dot">✓</span><span><strong>Dinamik Antrenman Üreticisi:</strong> Haftalık gün sayınıza göre bilimsel split, set/tekrar ve Türkçe teknik ipuçları.</span></li>
+        </ul>
+      </div>
+
+      <div class="auth-form-pane">
+        <div class="seg-tabs" role="tablist">
+          <button type="button" class="seg-btn active" id="tab-login">Giriş Yap</button>
+          <button type="button" class="seg-btn" id="tab-register">Kayıt Ol</button>
+        </div>
+
+        <form id="form-login" class="form-grid">
+          <label class="field">
+            <span>E-posta Adresi</span>
+            <input type="email" id="login-email" required placeholder="ornek@eposta.com" autocomplete="email" />
+          </label>
+          <label class="field">
+            <span>Şifre</span>
+            <input type="password" id="login-password" required minlength="8" placeholder="••••••••" autocomplete="current-password" />
+          </label>
+          <button type="submit" class="btn btn-primary" id="btn-login-submit">Giriş Yap</button>
+        </form>
+
+        <form id="form-register" class="form-grid hidden">
+          <label class="field">
+            <span>Ad Soyad</span>
+            <input type="text" id="reg-name" required maxlength="150" placeholder="Adınız Soyadınız" autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>E-posta Adresi</span>
+            <input type="email" id="reg-email" required placeholder="ornek@eposta.com" autocomplete="email" />
+          </label>
+          <label class="field">
+            <span>Şifre (en az 8 karakter)</span>
+            <input type="password" id="reg-password" required minlength="8" placeholder="En az 8 karakter" autocomplete="new-password" />
+          </label>
+          <button type="submit" class="btn btn-primary" id="btn-reg-submit">Hesap Oluştur ve Başla</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- UYGULAMA ANA İÇERİĞİ -->
+  <main id="app-main" class="container hidden">
+
+    <!-- 2) GÜNLÜK BESLENME & KALORİ TAKİBİ (DASHBOARD) -->
+    <section id="view-dashboard">
+      <div class="date-bar">
+        <div class="date-controls">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-prev-day">◀ Önceki</button>
+          <input type="date" id="log-date" aria-label="Tarih seç" />
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-today">Bugün</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-next-day">Sonraki ▶</button>
+        </div>
+        <div id="week-strip" class="week-strip" title="Son 7 günlük kalori uyumu"></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Sol Sütun: Günlük Kalori/Makro Özeti + Öğün Kayıtları -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="day-heading">Günlük Beslenme Özeti</div>
+                <div class="card-sub" id="day-subheading">Hedeflerle anlık karşılaştırma</div>
+              </div>
+              <span id="day-pct-badge" class="badge badge-green">%0 Hedef</span>
+            </div>
+
+            <div class="macro-overview">
+              <div class="ring-box">
+                <svg viewBox="0 0 160 160">
+                  <circle class="ring-bg" cx="80" cy="80" r="66"></circle>
+                  <circle id="kcal-ring" class="ring-fg" cx="80" cy="80" r="66" stroke-dasharray="414.69" stroke-dashoffset="414.69"></circle>
+                </svg>
+                <div class="ring-center">
+                  <div class="ring-kcal" id="kcal-taken">0</div>
+                  <div class="ring-sub">/ <span id="kcal-target">—</span> kcal</div>
+                  <div class="ring-rem" id="kcal-rem">Profil bekleniyor</div>
+                </div>
+              </div>
+
+              <div class="macro-bars">
+                <div>
+                  <div class="macro-row-head">
+                    <span><strong>Protein</strong></span>
+                    <span id="macro-p-txt">0 / — g</span>
+                  </div>
+                  <div class="progress-track"><div id="macro-p-bar" class="progress-fill fill-protein" style="width:0%"></div></div>
+                </div>
+                <div>
+                  <div class="macro-row-head">
+                    <span><strong>Karbonhidrat</strong></span>
+                    <span id="macro-c-txt">0 / — g</span>
+                  </div>
+                  <div class="progress-track"><div id="macro-c-bar" class="progress-fill fill-carbs" style="width:0%"></div></div>
+                </div>
+                <div>
+                  <div class="macro-row-head">
+                    <span><strong>Yağ</strong></span>
+                    <span id="macro-f-txt">0 / — g</span>
+                  </div>
+                  <div class="progress-track"><div id="macro-f-bar" class="progress-fill fill-fat" style="width:0%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="meals-container" class="meals-stack"></div>
+        </div>
+
+        <!-- Sağ Sütun: Canlı Besin Arama + Fotoğraftan AI -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Besin &amp; Öğün Ekle</div>
+              <div class="card-sub">Yazmaya başlayın veya yemek fotoğrafı yükleyin</div>
+            </div>
+            <select id="active-meal-select" style="width:auto" aria-label="Öğün seçimi">
+              <option value="Breakfast">Kahvaltı</option>
+              <option value="Lunch">Öğle Yemeği</option>
+              <option value="Dinner">Akşam Yemeği</option>
+              <option value="Snack">Ara Öğün</option>
+            </select>
+          </div>
+
+          <div class="seg-tabs">
+            <button type="button" class="seg-btn active" data-addtab="search">🔍 Akıllı Besin Arama</button>
+            <button type="button" class="seg-btn" data-addtab="photo">📷 Fotoğraftan AI</button>
+          </div>
+
+          <!-- Sekme 1: Canlı Otomatik Tamamlama + Seçilen Ürün + Gizli Manuel Panel -->
+          <div id="addpane-search">
+            <div class="autocomplete-wrap" id="autocomplete-wrap">
+              <div class="search-input-box">
+                <span class="search-lead-icon">🔍</span>
+                <input
+                  type="text"
+                  id="food-search-input"
+                  placeholder="Besin veya marka yazın (örn: Filiz, mercimek, Pınar süt...)"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Besin veya marka ara"
+                />
+                <div class="search-trail">
+                  <span id="ac-loading" class="spinner hidden" title="Aranıyor..."></span>
+                  <button type="button" id="btn-clear-search" class="search-clear-btn hidden" title="Temizle">✕</button>
+                </div>
+              </div>
+
+              <!-- Dinamik Öneri Dropdown -->
+              <div id="autocomplete-dropdown" class="autocomplete-dropdown hidden" role="listbox"></div>
+            </div>
+
+            <div class="portion-chips" style="margin-top:0.55rem;">
+              <button type="button" class="chip" data-quickq="Filiz makarna">Filiz makarna</button>
+              <button type="button" class="chip" data-quickq="Izgara tavuk">Izgara tavuk</button>
+              <button type="button" class="chip" data-quickq="Mercimek çorbası">Mercimek çorbası</button>
+              <button type="button" class="chip" data-quickq="Sütaş yoğurt">Sütaş yoğurt</button>
+            </div>
+
+            <!-- Öneriye Tıklandığında Açılan Otomatik Doldurulmuş Besin Kartı -->
+            <div id="selected-food-panel" class="selected-food-card hidden">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+                <div>
+                  <div style="font-weight:800; font-size:0.98rem;" id="sel-food-title">—</div>
+                  <div class="card-sub" id="sel-food-brand">—</div>
+                </div>
+                <button type="button" id="btn-close-selected" class="btn btn-danger-ghost btn-sm" title="Seçimi kapat">✕</button>
+              </div>
+
+              <div class="sel-macro-strip">
+                <div><span>100g Kalori</span><strong id="sel-kcal100">0 kcal</strong></div>
+                <div><span>Protein</span><strong id="sel-p100">0 g</strong></div>
+                <div><span>Karbonhidrat</span><strong id="sel-c100">0 g</strong></div>
+                <div><span>Yağ</span><strong id="sel-f100">0 g</strong></div>
+              </div>
+
+              <div class="portion-chips">
+                <button type="button" class="chip" data-setgrams="50">50g</button>
+                <button type="button" class="chip active" data-setgrams="100">100g</button>
+                <button type="button" class="chip" data-setgrams="150">150g</button>
+                <button type="button" class="chip" data-setgrams="200">200g</button>
+                <button type="button" class="chip" data-setgrams="250">250g</button>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                <div class="gram-box">
+                  <label for="sel-grams" class="card-sub" style="font-weight:600;">Gramaj:</label>
+                  <input type="number" id="sel-grams" value="100" min="1" max="5000" step="5" />
+                  <span class="card-sub">g</span>
+                </div>
+                <div id="sel-live-summary" style="font-size:0.85rem; font-weight:700; color:var(--primary);"></div>
+              </div>
+
+              <button type="button" id="btn-add-selected" class="btn btn-primary">Öğüne Ekle</button>
+            </div>
+
+            <!-- İkincil Gizli/Açılır Panel: 100g Paket Değerlerini Elle Gir -->
+            <details id="manual-collapse" class="manual-collapse">
+              <summary>➕ Listede bulamadınız mı? Manuel Değer Gir (100g)</summary>
+              <form id="form-manual" class="form-grid">
+                <div class="form-row-2">
+                  <label class="field">
+                    <span>Besin Adı *</span>
+                    <input type="text" id="man-name" required maxlength="250" placeholder="Örn: Ev Yapımı Kek" />
+                  </label>
+                  <label class="field">
+                    <span>Marka (opsiyonel)</span>
+                    <input type="text" id="man-brand" maxlength="150" placeholder="Örn: Ev yapımı" />
+                  </label>
+                </div>
+                <label class="field">
+                  <span>Tüketilen Miktar (gram) *</span>
+                  <input type="number" id="man-grams" required min="1" max="5000" step="1" value="100" />
+                </label>
+                <div class="card-sub" style="margin-bottom:-0.35rem;">100 gram başına paket/besin değerleri:</div>
+                <div class="form-row-4">
+                  <label class="field">
+                    <span>Kalori</span>
+                    <input type="number" id="man-kcal" required min="0" max="900" step="0.1" value="165" />
+                  </label>
+                  <label class="field">
+                    <span>Protein (g)</span>
+                    <input type="number" id="man-p" required min="0" max="100" step="0.1" value="31" />
+                  </label>
+                  <label class="field">
+                    <span>Karb (g)</span>
+                    <input type="number" id="man-c" required min="0" max="100" step="0.1" value="0" />
+                  </label>
+                  <label class="field">
+                    <span>Yağ (g)</span>
+                    <input type="number" id="man-f" required min="0" max="100" step="0.1" value="3.6" />
+                  </label>
+                </div>
+                <div id="man-live-calc" class="card-sub" style="color:var(--primary); font-weight:600;"></div>
+                <button type="submit" class="btn btn-secondary" id="btn-man-submit">Manuel Besini Günlüğe Ekle</button>
+              </form>
+            </details>
+          </div>
+
+          <!-- Sekme 2: Fotoğraftan Kalori (Gemini Vision) -->
+          <div id="addpane-photo" class="hidden">
+            <div id="photo-dropzone" class="dropzone">
+              <input type="file" id="photo-file-input" accept="image/jpeg,image/png,image/webp" class="hidden" />
+              <div style="font-weight:700; font-size:0.95rem;">📷 Yemek Fotoğrafı Seçin veya Sürükleyin</div>
+              <div class="card-sub" style="margin-top:0.25rem;">JPEG, PNG veya WEBP (maks. 5 MB · günlük 10 AI analiz hakkı)</div>
+              <img id="photo-preview-img" class="photo-preview hidden" alt="Yemek önizleme" />
+            </div>
+
+            <div style="margin-top:0.85rem; display:flex; gap:0.5rem;">
+              <button type="button" id="btn-analyze-photo" class="btn btn-primary" style="flex:1;" disabled>Fotoğrafı Analiz Et (AI)</button>
+              <button type="button" id="btn-clear-photo" class="btn btn-secondary btn-sm hidden">Temizle</button>
+            </div>
+
+            <div id="photo-analysis-box" class="hidden" style="margin-top:1rem; display:grid; gap:0.75rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge badge-purple">AI Tespit Sonucu</span>
+                <span id="photo-total-summary" style="font-size:0.84rem; font-weight:700;"></span>
+              </div>
+              <div id="photo-notes" class="card-sub"></div>
+              <div id="photo-items-list" style="display:grid; gap:0.55rem;"></div>
+              <button type="button" id="btn-confirm-photo" class="btn btn-primary">Onayla ve Günlüğe Kaydet</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3) ANTRENMAN PROGRAMI EKRANI -->
+    <section id="view-workout" class="hidden">
+      <div class="card" style="margin-bottom:1.25rem;">
+        <div class="card-header" style="margin-bottom:0;">
+          <div>
+            <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+              <h2 class="card-title" id="wk-plan-title" style="font-size:1.22rem;">Haftalık Antrenman Programı</h2>
+              <span id="wk-split-badge" class="badge badge-blue hidden"></span>
+              <span id="wk-gen-badge" class="badge badge-purple hidden"></span>
+            </div>
+            <div class="card-sub" id="wk-plan-sub" style="margin-top:0.25rem;">
+              Haftalık antrenman günü ve hedefe göre bilimsel set, tekrar ve dinlenme aralıklarıyla üretilir (günlük 5 AI üretim hakkı; kural tabanlı üretim sınırsızdır).
+            </div>
+          </div>
+          <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+            <button type="button" id="btn-gen-ai" class="btn btn-primary">✨ AI ile Program Üret / Yenile</button>
+            <button type="button" id="btn-gen-rules" class="btn btn-secondary">⚡ Hızlı Üret (Kural + wger)</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="wk-empty" class="card hidden" style="text-align:center; padding:2.5rem 1.25rem;">
+        <div style="font-size:1.1rem; font-weight:700;">Henüz aktif bir antrenman programınız yok</div>
+        <p class="card-sub" style="margin:0.5rem auto 1.2rem; max-width:520px;">
+          Yukarıdaki <strong>"AI ile Program Üret"</strong> butonuna tıkladığınızda C# kurallarıyla bilimsel split/set/tekrar iskeleti kurulur, wger egzersiz havuzundan size uygun hareketler ve Türkçe teknik ipuçları seçilir.
+        </p>
+      </div>
+
+      <div id="wk-content" class="hidden">
+        <div id="wk-day-tabs" class="day-tabs"></div>
+        <div id="wk-days-container" style="display:grid; gap:1.1rem;"></div>
+      </div>
+    </section>
+
+    <!-- 4) PROFİL & ONBOARDING EKRANI -->
+    <section id="view-profile" class="hidden">
+      <div id="onboarding-banner" class="banner hidden">
+        <div>
+          <div style="font-weight:800; font-size:1rem;">Hoş geldiniz! Fiziksel verilerinizi girerek başlayın</div>
+          <div class="card-sub">Bilgilerinizi kaydettiğiniz anda BMR, TDEE ve günlük makro hedefleriniz bilimsel formüllerle hesaplanacaktır.</div>
+        </div>
+        <span class="badge badge-green">Adım 1 / Onboarding</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Fiziksel Veriler &amp; Hedef</div>
+              <div class="card-sub">Değişiklik yaptığınızda kalori ve makro hedefleri otomatik güncellenir</div>
+            </div>
+          </div>
+
+          <form id="form-profile" class="form-grid">
+            <div class="form-row-2">
+              <label class="field">
+                <span>Cinsiyet</span>
+                <select id="pf-gender" required>
+                  <option value="Male">Erkek</option>
+                  <option value="Female">Kadın</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Yaş (14–100)</span>
+                <input type="number" id="pf-age" required min="14" max="100" value="26" />
+              </label>
+            </div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Boy (cm)</span>
+                <input type="number" id="pf-height" required min="100" max="250" step="0.5" value="178" />
+              </label>
+              <label class="field">
+                <span>Kilo (kg)</span>
+                <input type="number" id="pf-weight" required min="30" max="300" step="0.1" value="78" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Günlük Aktivite Seviyesi</span>
+              <select id="pf-activity" required>
+                <option value="Sedentary">Masa Başı / Hareketsiz (×1.2)</option>
+                <option value="LightlyActive">Hafif Aktif — Haftada 1-3 gün (×1.375)</option>
+                <option value="ModeratelyActive" selected>Orta Aktif — Haftada 3-5 gün (×1.55)</option>
+                <option value="VeryActive">Çok Aktif — Haftada 6-7 gün (×1.725)</option>
+                <option value="ExtraActive">Ekstra Aktif — Fiziksel iş + antrenman (×1.9)</option>
+              </select>
+            </label>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Ana Hedef</span>
+                <select id="pf-goal" required>
+                  <option value="FatLoss">Yağ Yakımı (-%20 Kalori)</option>
+                  <option value="MuscleGain">Kas Kazanımı (+%10 Kalori)</option>
+                  <option value="StrengthGain">Güç Artışı (+%5 Kalori)</option>
+                  <option value="Maintenance">Form Koruma (TDEE)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Haftalık Antrenman Günü (2–6)</span>
+                <select id="pf-days" required>
+                  <option value="2">2 Gün (Full Body)</option>
+                  <option value="3">3 Gün (Full Body)</option>
+                  <option value="4" selected>4 Gün (Upper / Lower)</option>
+                  <option value="5">5 Gün (PPL + Upper/Lower)</option>
+                  <option value="6">6 Gün (Push / Pull / Legs ×2)</option>
+                </select>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btn-pf-save">Profili Kaydet ve Hedefleri Hesapla</button>
+          </form>
+        </div>
+
+        <div style="display:grid; gap:1.15rem;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Hesaplanan Bilimsel Hedefler</div>
+                <div class="card-sub">Mifflin-St Jeor BMR &amp; TDEE Motoru</div>
+              </div>
+              <span class="badge badge-green" id="pf-goal-badge">Hazır</span>
+            </div>
+
+            <div id="pf-metrics-empty" class="card-sub">Hedef kartlarını görmek için sol taraftaki formu kaydedin.</div>
+
+            <div id="pf-metrics-box" class="hidden" style="display:grid; gap:0.9rem;">
+              <div class="grid-metrics">
+                <div class="stat-card">
+                  <div class="stat-lbl">Bazal Metabolizma (BMR)</div>
+                  <div class="stat-val"><span id="st-bmr">—</span> <small style="font-size:0.8rem;font-weight:500;">kcal</small></div>
+                  <div class="stat-note">Dinlenik günlük enerji</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-lbl">Günlük Harcama (TDEE)</div>
+                  <div class="stat-val"><span id="st-tdee">—</span> <small style="font-size:0.8rem;font-weight:500;">kcal</small></div>
+                  <div class="stat-note">Aktivite dahil toplam</div>
+                </div>
+                <div class="stat-card" style="border-color:var(--primary);">
+                  <div class="stat-lbl" style="color:var(--primary);">Hedef Kalori</div>
+                  <div class="stat-val" style="color:var(--primary);"><span id="st-kcal">—</span> <small style="font-size:0.8rem;font-weight:500;">kcal</small></div>
+                  <div class="stat-note" id="st-adj-note">Günlük net hedef</div>
+                </div>
+              </div>
+
+              <div class="form-row-3">
+                <div class="stat-card">
+                  <div class="stat-lbl" style="color:var(--accent);">Protein</div>
+                  <div class="stat-val"><span id="st-p">—</span>g</div>
+                  <div class="stat-note">Kas koruma / sentez</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-lbl" style="color:var(--amber);">Karbonhidrat</div>
+                  <div class="stat-val"><span id="st-c">—</span>g</div>
+                  <div class="stat-note">Antrenman enerjisi</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-lbl" style="color:var(--rose);">Yağ</div>
+                  <div class="stat-val"><span id="st-f">—</span>g</div>
+                  <div class="stat-note">Hormonal denge</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="pf-plan-card" class="card hidden">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Beslenme Alternatifleri &amp; Öğün Dağılımı</div>
+                <div class="card-sub">Stil ve öğün sayısına göre örnek makro bölünmesi</div>
+              </div>
+              <div style="display:flex; gap:0.45rem;">
+                <select id="plan-style-sel" style="width:auto; padding:0.4rem 0.65rem; font-size:0.82rem;">
+                  <option value="Balanced">Dengeli</option>
+                  <option value="HighProteinLowCarb">Yüksek Protein</option>
+                  <option value="HighCarbPerformance">Performans (Yüksek Karb)</option>
+                </select>
+                <select id="plan-meals-sel" style="width:auto; padding:0.4rem 0.65rem; font-size:0.82rem;">
+                  <option value="3">3 Öğün</option>
+                  <option value="4" selected>4 Öğün</option>
+                  <option value="5">5 Öğün</option>
+                </select>
+              </div>
+            </div>
+            <div id="plan-meals-list" style="display:grid; gap:0.5rem;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBİL ALT MENÜ -->
+  <nav id="mobile-nav" class="mobile-nav hidden" aria-label="Mobil menü">
+    <button type="button" class="nav-btn active" data-nav="dashboard">Beslenme</button>
+    <button type="button" class="nav-btn" data-nav="workout">Antrenman</button>
+    <button type="button" class="nav-btn" data-nav="profile">Profil</button>
+  </nav>
+
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

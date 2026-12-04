@@ -1,0 +1,20 @@
+{
+  "name": "FitTrack — Bilimsel Fitness & Beslenme",
+  "short_name": "FitTrack",
+  "description": "Bilimsel kalori, makro, fotoğraftan kalori analizi ve dinamik antrenman takip uygulaması.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
