@@ -1,0 +1,19 @@
+# Build çıktıları
+**/bin/
+**/obj/
+out/
+
+# Yerel gizli yapılandırmalar (ASLA imaja kopyalanmamalı!)
+**/appsettings.Development.json
+**/appsettings.*.local.json
+*.env
+.env*
+
+# Git ve IDE dosyaları
+.git/
+.gitignore
+.vs/
+.vscode/
+*.user
+*.suo
+*.log
