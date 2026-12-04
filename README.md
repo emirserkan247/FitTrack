@@ -1,84 +1,79 @@
 # FitTrack — Bilimsel Fitness & Beslenme Takip Uygulaması
 
-**FitTrack**, ASP.NET Core 8 (.NET 8) ve Clean Architecture prensipleriyle sıfırdan geliştirilmiş; **%100 ücretsiz (0 TL / kredi kartsız)** bulut altyapısı ve açık API'ler üzerinde çalışan, yapay zeka destekli tam yığın (Full-Stack) bir fitness, beslenme ve antrenman takip platformudur.
+[![Canlı Uygulama](https://img.shields.io/badge/Canlı%20Uygulama-FitTrack%20Web%20App-10b981?style=for-the-badge)](https://fittrack-wwim.onrender.com)
+
+👉 **Hemen Deneyin (Live Demo):** https://fittrack-wwim.onrender.com
+
+---
+
+## FitTrack Nedir? Nasıl Kullanılır?
+
+**FitTrack**, günlük kalori ve makro takibinizi bilimsel formüllerle kolaylaştıran, tabak fotoğrafından yapay zeka ile kalori hesaplayabilen ve hedefinize özel haftalık antrenman programı üreten ücretsiz bir web & mobil (PWA) uygulamasıdır.
+
+1. **Kayıt Olun & Profilinizi Tamamlayın:** E-posta adresinizle ücretsiz hesap oluşturun; cinsiyet, yaş, boy, kilo, aktivite seviyesi, hedef (*Yağ Yakımı, Kas Kazanımı, Güç Artışı, Form Koruma*) ve haftalık antrenman gününüzü girin. Günlük kalori, protein, karbonhidrat ve yağ hedefleriniz anında hesaplanır.
+2. **Besinlerinizi Saniyeler İçinde Ekleyin:** Arama kutusuna yazmaya başladığınız anda Türkiye market ürünleri (*Filiz makarna, Pınar süt, Sütaş yoğurt* vb.) ve yaygın Türk yemekleri arasından öneriler açılır; yalnızca gramajı girip öğüne eklersiniz.
+3. **Tabak Fotoğrafından Kalori Hesaplayın:** Yemeğinizin fotoğrafını yükleyin; yapay zeka tabaktaki yemekleri, tahmini gramajları ve makroları çıkarsın, isterseniz gramajları düzenleyip tek tıkla günlüğünüze kaydedin.
+4. **Kişiye Özel Antrenman Programı Oluşturun:** Haftalık antrenman gün sayınıza ve hedefinize uygun bilimsel split, set, tekrar, dinlenme süreleri ve Türkçe teknik ipuçlarıyla programınızı tek tıkla üretin ve istediğiniz zaman yenileyin.
+
+> **📱 Mobil Uygulama Gibi Kullanın:** Telefon tarayıcınızdan https://fittrack-wwim.onrender.com adresini açıp tarayıcı menüsünden **"Ana Ekrana Ekle" (Add to Home Screen)** seçeneğini seçerek FitTrack'i tam ekran bir mobil uygulama (PWA) gibi kullanabilirsiniz.
+>
+> **⏳ İlk Açılış Notu:** Uygulama %100 ücretsiz bulut sunucusu (Render Free Tier) üzerinde barındırılmaktadır. Sunucu uzun süre kullanılmadığında uyku moduna geçtiği için ilk açılış yaklaşık **30–40 saniye** sürebilir; sonrasında tüm sayfalar hızla çalışır.
 
 ---
 
 ## Öne Çıkan Özellikler
 
-- **Bilimsel Beslenme & Makro Motoru (C# Service):**
-  - **Mifflin-St Jeor** formülüyle BMR (Bazal Metabolizma Hızı) ve aktivite çarpanıyla TDEE (Günlük Toplam Enerji Harcaması) hesaplar.
-  - Hedefe göre (**Yağ Yakımı** `-%20`, **Kas Kazanımı** `+%10`, **Güç Artışı** `+%5`, **Form Koruma** `%0`) güvenli kalori tabanları ve bilimsel protein (`g/kg`), yağ (`≥ 0.6 g/kg`) ve karbonhidrat hedefleri belirler.
-  - 3 farklı makro stili (*Dengeli*, *Yüksek Protein / Düşük Karbonhidrat*, *Performans*) ve 3–5 öğünlük canlı dağılım önerisi sunar.
-- **Hibrit & Bilimsel Antrenman Üreticisi (Rules + wger + Gemini AI):**
-  - Haftalık antrenman gün sayısına (2–6 gün) göre split yapısını (*Full Body*, *Upper/Lower*, *Push/Pull/Legs + Upper/Lower*, *PPL ×2*) ve hedefe göre set, tekrar, dinlenme aralıklarını deterministik C# kurallarıyla oluşturur.
-  - **wger API** üzerinden filtrelenmiş İngilizce egzersiz havuzunu çeker (24 saat önbellekli); **Google Gemini (`gemini-3.6-flash` + otomatik yedek zinciri)** ile egzersizleri seçip her hareket için doğal Türkçe teknik ipucu ekler.
-  - Egzersiz adları fitness literatüründeki orijinal İngilizce biçiminde (*Squat*, *Bench Press*, *Romanian Deadlift*, *Lat Pulldown* vb.) korunur.
-- **Canlı Otomatik Tamamlama (Autocomplete) & Yazım Toleranslı Besin Arama:**
-  - 2. karakterden itibaren `350 ms` debounce ile açılan canlı öneri listesi.
-  - Türkçe karakter duyarsızlığı (`ı/i`, `ş/s`, `ğ/g`, `ü/u`, `ö/o`, `ç/c`) ve **Damerau-Levenshtein** yazım hatası toleransı (*"fılız"* yazılsa bile *Filiz* ürünlerini getirir).
-  - 65+ kalemlik yerel Türk yemekleri/market ürünleri kataloğu ile **Open Food Facts** (`search.openfoodfacts.org`) canlı internet araması hibrit çalışır; 100g değerleri otomatik dolar ve girilen gramaja göre oranlanır.
-- **Fotoğraftan AI Kalori Analizi (Gemini Vision):**
-  - Yüklenen yemek fotoğrafını (`IFormFile`) yapılandırılmış JSON şemasıyla analiz eder; öğe bazlı tahmini gramaj, kalori, protein/karbonhidrat/yağ ve güven skorunu döndürür.
-  - Kullanıcı önizleme ekranında gramajları düzenleyip öğeleri onaylayarak ikinci kez AI kotası harcamadan günlüğüne kaydedebilir.
-- **Günlük Beslenme Takibi & 7 Günlük Uyum Grafiği:**
-  - Alınan / hedef / kalan kalori halkası, makro ilerleme çubukları, öğün bazlı kırılım (*Kahvaltı, Öğle, Akşam, Ara Öğün*) ve geçmiş/gelecek günler arasında hızlı geçiş.
-- **Mobil Uyumlu Karanlık / Aydınlık Tema & PWA:**
-  - Varsayılan **Karanlık Tema (Dark Mode)** ve `localStorage` kalıcılıklı tek tık **Aydınlık Tema (Light Mode)** geçişi.
-  - `manifest.json` ve mobil meta etiketleri sayesinde telefondan **"Ana Ekrana Ekle"** ile tam ekran mobil uygulama gibi çalışır.
+- **Bilimsel BMR / TDEE ve Makro Hedefleme:** **Mifflin-St Jeor** formülüyle bazal metabolizma hızı (BMR) ve aktivite çarpanıyla günlük enerji harcaması (TDEE) hesaplanır. Hedefe göre güvenli kalori açığı/fazlası, bilimsel protein/yağ/karbonhidrat hedefleri, 3 farklı makro stili (*Dengeli, Yüksek Protein, Performans*) ve 3–5 öğün dağılımı sunulur.
+- **Canlı Otomatik Tamamlama & Akıllı Besin Arama:** 2. karakterden itibaren `350 ms` debounce ile açılan canlı öneri listesi; Türkçe karakter duyarsızlığı (`ı/i`, `ş/s`, `ğ/g`, `ü/u`, `ö/o`, `ç/c`) ve yazım hatası toleransı (*"fılız"* yazılsa bile *Filiz* sonuçlarını getirir). Yerel Türk mutfağı/market kataloğu ile **Open Food Facts** canlı internet araması hibrit çalışır.
+- **Fotoğraftan AI Kalori Analizi (Gemini Vision):** Yüklenen yemek fotoğrafını yapılandırılmış JSON çıktısıyla analiz ederek yemek adlarını, tahmini gramajları, kalori/makro değerlerini ve güven skorlarını önizleme ekranında sunar; kullanıcı onayladığında günlüğe kaydeder.
+- **Hibrit & Bilimsel Antrenman Üreticisi (Rules + wger + AI):** Haftalık gün sayısına (2–6 gün) göre *Full Body*, *Upper/Lower* veya *Push/Pull/Legs* iskeleti ile set/tekrar/dinlenme kuralları deterministik olarak belirlenir; **wger API** ve **Google Gemini** ile orijinal İngilizce literatür adlarıyla (*Squat, Bench Press, Romanian Deadlift, Lat Pulldown* vb.) ve Türkçe teknik ipuçlarıyla program oluşturulur.
+- **Günlük Takip, 7 Günlük Özet & Karanlık/Aydınlık Tema:** Kalori halkası, makro ilerleme çubukları, öğün bazlı dağılım, geçmiş/gelecek gün geçişi ve `localStorage` kalıcılıklı Karanlık (varsayılan) / Aydınlık tema desteği.
 
 ---
 
-## Mimari (Clean Architecture)
+## Geliştirici & Teknik Mimari Detayları
 
-Proje, bağımlılık yönünün dıştan içe (`API → Infrastructure → Application → Core`) aktığı 4 katmanlı temiz mimariyle yapılandırılmıştır:
+### Teknoloji Yığını (%100 Ücretsiz Altyapı)
+
+| Katman | Teknoloji / Servis |
+|---|---|
+| **Backend** | C# 12, ASP.NET Core 8 Web API |
+| **ORM & Veritabanı** | Entity Framework Core 8, Npgsql, **Neon PostgreSQL** (Free Tier) |
+| **Kimlik Doğrulama** | JWT Bearer (HS256), **BCrypt.Net-Next** (Work Factor 11) |
+| **Yapay Zeka (Vision & LLM)** | **Google AI Studio — Gemini API** (`gemini-3.6-flash` → `gemini-3.5-flash` → `gemini-3.5-flash-lite` otomatik fallback) |
+| **Dış Veri API'leri** | **Open Food Facts** (Search-a-licious) + Yerel TR Kataloğu, **wger API v2** |
+| **Frontend** | Vanilla ES6+ JavaScript, Modern CSS Variables (Dark/Light), PWA (`manifest.json`) |
+| **Konteyner & Barındırma** | Multi-stage **Docker**, **Render** Free Web Service |
+
+### Clean Architecture Katman Yapısı
+
+Bağımlılıklar dıştan içe (`API → Infrastructure → Application → Core`) akacak şekilde 4 katmanda ayrıştırılmıştır:
 
 ```text
 FitTrack/
 ├── Dockerfile                        # Multi-stage .NET 8 SDK -> ASP.NET Runtime (non-root)
-├── .dockerignore                     # Gizli dosyalar ve build çıktıları hariç
+├── .dockerignore                     # Gizli dosyalar ve derleme çıktıları hariç
 ├── FitTrack.sln
 └── src/
     ├── FitTrack.Core/                # Domain Entity'leri ve Enum'lar (sıfır dış bağımlılık)
-    ├── FitTrack.Application/         # DTO'lar, Servis Arayüzleri, Nutrition & Workout motorları
-    ├── FitTrack.Infrastructure/      # EF Core + Npgsql (PostgreSQL), Migrations, wger/OFF/Gemini client'ları
+    ├── FitTrack.Application/         # DTO'lar, Servis Arayüzleri, Nutrition & Workout kuralları
+    ├── FitTrack.Infrastructure/      # EF Core + Npgsql, Migrations, wger/OFF/Gemini istemcileri
     └── FitTrack.API/                 # Controller'lar, JWT Auth, Rate Limiting, Middleware
-        └── wwwroot/                  # Tek sunucudan servis edilen responsive Vanilla JS/CSS PWA arayüzü
+        └── wwwroot/                  # Tek sunucudan sunulan responsive Vanilla JS/CSS PWA arayüzü
 ```
 
----
+### Güvenlik Mimarisi
 
-## Teknoloji Yığını (%100 Ücretsiz Altyapı)
-
-| Katman | Teknoloji / Servis |
-|---|---|
-| **Backend** | ASP.NET Core 8 Web API, C# 12 |
-| **ORM & Veritabanı** | Entity Framework Core 8, Npgsql, **Neon PostgreSQL** (Free Tier) |
-| **Kimlik Doğrulama** | JWT Bearer (HS256), **BCrypt.Net-Next** (Work Factor 11) |
-| **Yapay Zeka (Vision & LLM)** | **Google AI Studio — Gemini API** (`gemini-3.6-flash` → `gemini-3.5-flash` → `gemini-3.5-flash-lite` otomatik fallback) |
-| **Besin & Egzersiz API'leri** | **Open Food Facts** (Search-a-licious) + Yerel TR Kataloğu, **wger API v2** |
-| **Frontend** | Vanilla ES6+ JavaScript, Modern CSS Variables (Dark/Light), PWA (`manifest.json`) |
-| **Konteyner & Hosting** | Multi-stage **Docker**, **Render** Free Web Service |
-
----
-
-## Güvenlik Mimarisi
-
-- **Yetkilendirme & IDOR Koruması:** Tüm profil, beslenme, antrenman ve günlük uçları `[Authorize]` ile korunur; `UserId` asla route/query/body'den alınmaz, yalnızca doğrulanmış JWT claim'lerinden okunur. `JwtBearerEvents.OnTokenValidated` aşamasında kullanıcının veritabanında hâlâ var olduğu doğrulanır.
-- **Timing-Attack Koruması:** Giriş sırasında e-posta kayıtlı olmasa bile sabit sahte BCrypt özeti doğrulanarak kullanıcı numaralandırma (user enumeration) engellenir.
+- **JWT & IDOR Koruması:** Tüm kullanıcı verisi ve AI uçları `[Authorize]` ile korunur; `UserId` yalnızca doğrulanmış JWT claim'lerinden okunur ve `JwtBearerEvents.OnTokenValidated` aşamasında kullanıcının veritabanında var olduğu teyit edilir.
+- **Timing-Attack Koruması:** Giriş denemelerinde e-posta kayıtlı olmasa bile sabit sahte BCrypt özeti doğrulanarak zamanlama farkıyla kullanıcı tespiti önlenir.
 - **API Kotası & Rate Limiting (`ASP.NET Core RateLimiter`):**
-  - AI Fotoğraf Analizi: Kullanıcı başına **günde maks. 10 istek** (`429 Too Many Requests` + Türkçe uyarı).
+  - AI Fotoğraf Analizi: Kullanıcı başına **günde maks. 10 istek** (`429 Too Many Requests`).
   - AI Antrenman Üretimi (`useAi=true`): Kullanıcı başına **günde maks. 5 istek** (`useAi=false` kural tabanlı üretim sınırsızdır).
-  - Kimlik Doğrulama (`/api/auth/*`): IP başına dakikada maks. 15 istek (brute-force koruması) + genel flood sınırı (`120/dk`).
-  - Reverse proxy (`Render`) arkasında gerçek istemci IP'si ve HTTPS tespiti için `UseForwardedHeaders()` yapılandırılmıştır.
-- **XSS, Dosya Yükleme & Üretim Korumaları:**
-  - `Content-Security-Policy` (`script-src 'self'; frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` ve Production ortamında `HSTS`.
-  - Fotoğraf yüklemelerinde istemci `Content-Type` başlığına güvenilmez; dosya imzası (**magic bytes**: `JPEG / PNG / WEBP`) ve `5 MB` boyut sınırı kontrol edilir.
-  - Swagger UI yalnızca `Development` ortamında aktiftir; `Production` ortamında tamamen kapalıdır. Beklenmeyen hatalarda dışarıya stack trace sızdırılmaz.
+  - Kimlik Doğrulama (`/api/auth/*`): IP başına dakikada maks. 15 istek + genel flood koruması (`120/dk`).
+  - Reverse proxy arkasında gerçek istemci IP'si ve HTTPS şeması için `UseForwardedHeaders()` ve Production'da `UseHsts()` aktiftir.
+- **XSS, Dosya Yükleme & Üretim Korumaları:** Sıkı `Content-Security-Policy` (`script-src 'self'; frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`; fotoğraf yüklemede magic-byte (`JPEG/PNG/WEBP`) ve `5 MB` sınırı; Swagger UI yalnızca `Development` ortamında açıktır (`Production`'da kapalı).
 
----
-
-## Temel API Uçları
+### Temel API Uçları
 
 | Grup | Uçlar |
 |---|---|
@@ -91,20 +86,19 @@ FitTrack/
 
 ---
 
-## Yerel Ortamda Kurulum
+## Yerel Kurulum ve Docker ile Çalıştırma
 
 ### Gereksinimler
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- `dotnet-ef` aracı: `dotnet tool install --global dotnet-ef --version 8.0.11`
-- Ücretsiz bir [Neon PostgreSQL](https://neon.tech) veritabanı ve [Google AI Studio](https://aistudio.google.com/apikey) API anahtarı
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) ve `dotnet-ef` (`dotnet tool install --global dotnet-ef --version 8.0.11`)
+- Ücretsiz [Neon PostgreSQL](https://neon.tech) veritabanı ve [Google AI Studio](https://aistudio.google.com/apikey) API anahtarı
 
-### 1. Depoyu Klonla ve Yapılandır
+### Yerel Geliştirme
 ```bash
 git clone https://github.com/emirserkan247/FitTrack.git
 cd FitTrack
 ```
 
-`src/FitTrack.API/appsettings.Development.json` dosyasını oluşturup kendi ücretsiz anahtarlarınızla doldurun (bu dosya `.gitignore` içindedir, repoya gönderilmez):
+`src/FitTrack.API/appsettings.Development.json` dosyasını oluşturup kendi anahtarlarınızla doldurun (`.gitignore` kapsamında repoya gönderilmez):
 
 ```json
 {
@@ -133,21 +127,12 @@ cd FitTrack
 }
 ```
 
-### 2. Veritabanı Migration'larını Uygula ve Çalıştır
 ```bash
 dotnet ef database update -p src/FitTrack.Infrastructure -s src/FitTrack.API
 dotnet run --project src/FitTrack.API
 ```
 
-- **Web Arayüzü:** `http://localhost:5286`
-- **Swagger UI (yalnızca Development):** `http://localhost:5286/swagger`
-- **Sağlık Kontrolü:** `http://localhost:5286/health`
-
----
-
-## Docker ve Render ile Ücretsiz Canlıya Alma
-
-### Docker ile Yerel Test
+### Docker ile Çalıştırma
 ```bash
 docker build -t fittrack .
 docker run -p 8080:8080 \
@@ -156,13 +141,3 @@ docker run -p 8080:8080 \
   -e Gemini__ApiKey="<GEMINI_API_KEY>" \
   fittrack
 ```
-
-### Render (Free Web Service)
-1. [Render](https://render.com) üzerinde **New → Web Service** seçip bu GitHub reposunu bağlayın.
-2. **Runtime:** `Docker` · **Plan:** `Free` · **Health Check Path:** `/health`.
-3. **Environment** sekmesinde şu değişkenleri tanımlayın:
-   - `ConnectionStrings__DefaultConnection`
-   - `Jwt__Secret` *(en az 32 karakter)*
-   - `Gemini__ApiKey`
-   - `OpenFoodFacts__UserAgent` *(opsiyonel)*
-4. Deploy tamamlandığında uygulama HTTPS üzerinden canlıya geçer; mobilde tarayıcı menüsünden **Ana Ekrana Ekle** diyerek PWA olarak kullanabilirsiniz.
